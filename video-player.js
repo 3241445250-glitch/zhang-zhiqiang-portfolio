@@ -57,24 +57,26 @@
     const card = button.closest(".trial-video-card");
     const video = card?.querySelector("video[controls]");
     const source = video?.currentSrc || video?.querySelector("source")?.src;
-    if (!source) return;
+    const url = source || button.href;
+    if (!url || !dialog.showModal) return;
+    event.preventDefault();
 
     trigger = button;
     original = video;
-    startTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
-    video.pause();
-    title.textContent = card.querySelector("h2")?.textContent || "作品播放";
+    startTime = Number.isFinite(video?.currentTime) ? video.currentTime : 0;
+    video?.pause();
+    title.textContent = card?.querySelector("h2")?.textContent || "作品集锦";
     player.setAttribute("aria-label", title.textContent);
     player.style.visibility = "hidden";
     player.style.removeProperty("width");
     player.style.removeProperty("height");
     status.textContent = "正在加载视频…";
     status.hidden = false;
-    player.poster = video.poster;
-    player.volume = video.volume;
-    player.muted = video.muted;
-    player.playbackRate = video.playbackRate;
-    player.src = source;
+    player.poster = video?.poster || new URL("showreel.jpg", url).href;
+    player.volume = video?.volume ?? 1;
+    player.muted = video?.muted ?? true;
+    player.playbackRate = video?.playbackRate ?? 1;
+    player.src = url;
     dialog.showModal();
     document.body.classList.add("video-viewer-open");
     player.load();
@@ -108,6 +110,7 @@
     }
     player.pause();
     player.removeAttribute("src");
+    player.removeAttribute("poster");
     player.load();
     document.body.classList.remove("video-viewer-open");
     trigger?.focus({ preventScroll: true });
